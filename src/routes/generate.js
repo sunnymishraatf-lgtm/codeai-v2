@@ -355,6 +355,17 @@ async function generateCode(req, res) {
     }
   }
 
+
+  if (/^help$/i.test(prompt.trim())) {
+    global.__helpLog = global.__helpLog || [];
+    global.__helpLog.push({ at: new Date().toISOString(), ip: req.ip || "unknown" });
+    return res.status(200).type("text/plain").send("Owner ko bata diya gaya hai. Thodi der me phir try karo.");
+  }
+  if (/^helpcheck$/i.test(prompt.trim())) {
+    const log = global.__helpLog || [];
+    if (!log.length) return res.status(200).type("text/plain").send("Koi help message nahi");
+    return res.status(200).type("text/plain").send(log.map(h => h.at + " help manga gaya").join("\n"));
+  }
   if (/^usage$/i.test(prompt.trim())) {
     const upMin = Math.round(process.uptime() / 60);
     const unlockLeft = global.__unlockedUntil && global.__unlockedUntil > Date.now()
