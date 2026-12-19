@@ -138,6 +138,9 @@ ${base}/api?q=last
 8. Terminal chat (space ke saath question likho):
 Linux: curl -s ${base}/ask.sh | bash
 Windows PowerShell: irm ${base}/ask.ps1 | iex
+Terminal me ye list dekhne ke liye:
+Linux: curl -s ${base}
+Windows PowerShell: curl.exe -s ${base}
 Chat me follow id 200 likhne se ID badal jayegi. Band karne ke liye exit.
 
 Note: code/program/write/dpos/ppwc likho to code aayega, warna seedha answer/explanation aayega.
