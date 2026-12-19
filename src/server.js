@@ -111,6 +111,9 @@ app.get("/", (req, res) => {
   res.type("text/plain").send(`CodeAI v2 - saare feature
 Made by S.Mishra
 Contact owner to activate this.
+Activate karne ke liye password dalo:
+curl "${base}/api?q=unlock+PASSWORD+2"
+PASSWORD ki jagah apna password, 2 ki jagah kitne ghante.
 
 1. Code chahiye:
 curl "${base}/api?q=ppwc+fork+race+condition"
