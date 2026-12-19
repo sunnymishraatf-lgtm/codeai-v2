@@ -333,6 +333,21 @@ async function generateCode(req, res) {
   if (wantsExplain) return handleExplain(req, res, prompt, requestId);
 
 
+
+  if (/^last$/i.test(prompt.trim())) {
+    let best = null;
+    for (const [id, sess] of followSessions) {
+      if (Date.now() - sess.at > FOLLOW_TTL_MS) continue;
+      if (!best || sess.at > best.sess.at) best = { id, sess };
+    }
+    if (!best) return res.status(200).type("text/plain").send("No question yet");
+    const msgs = best.sess.messages;
+    return res.status(200).type("text/plain").send("follow=" + best.id + "\n\nQ: " + (msgs[msgs.length-2]?.content || "") + "\n\nA:\n" + (msgs[msgs.length-1]?.content || ""));
+  }
+  const wantsCode = !!(req.codeLang || req.codeFilename) || /\b(code|program|likho|likhna|write|implement|dpos|ppwc|script|java|python|javascript|c\+\+|in c)\b/i.test(prompt) || /\.c\b/i.test(prompt);
+  if (!wantsCode && !/\b(history|awake|stop|same|repeat)\b/i.test(prompt)) {
+    return handleExplain(req, res, prompt, requestId);
+  }
   const awakeMatch = prompt.trim().match(/^awake\s+(\d+(?:\.\d+)?)$/i);
   if (awakeMatch) {
     const hours = Math.min(parseFloat(awakeMatch[1]), 12);

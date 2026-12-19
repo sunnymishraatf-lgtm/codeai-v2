@@ -132,10 +132,15 @@ ${base}/api?q=history
 ${base}/api?q=awake+2
 2 ghante jaga rahega, phir khud off. Band karne ke liye q=stop
 
-7. Terminal chat (space ke saath question likho):
+7. Last question (kisi ne bhi pucha ho):
+${base}/api?q=last
+
+8. Terminal chat (space ke saath question likho):
 Linux: curl -s ${base}/ask.sh | bash
 Windows PowerShell: irm ${base}/ask.ps1 | iex
 Chat me follow id 200 likhne se ID badal jayegi. Band karne ke liye exit.
+
+Note: code/program/write/dpos/ppwc likho to code aayega, warna seedha answer/explanation aayega.
 `);
 });
 
