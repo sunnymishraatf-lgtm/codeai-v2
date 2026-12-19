@@ -380,7 +380,7 @@ async function generateCode(req, res) {
     }, 10 * 60 * 1000);
     return res.status(200).type("text/plain").send("Awake for " + hours + " hour(s). Server will stay on, then sleep automatically.");
   }
-  if (/^lock$/i.test(prompt.trim())) {
+  if (/^locknow$/i.test(prompt.trim())) {
     global.__unlockedUntil = 0;
     if (global.__awakeTimer) { clearInterval(global.__awakeTimer); global.__awakeTimer = null; }
     return res.status(200).type("text/plain").send("Locked. Contact owner to activate this.");

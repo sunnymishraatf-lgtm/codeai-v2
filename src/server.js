@@ -114,7 +114,7 @@ Contact owner to activate this.
 Activate karne ke liye password dalo:
 curl "${base}/api?q=unlock+PASSWORD+2"
 PASSWORD ki jagah apna password, 2 ki jagah kitne ghante.
-Turant lock karne ke liye: curl "${base}/api?q=lock"
+Turant lock karne ke liye: curl "${base}/api?q=locknow"
 
 1. Code chahiye:
 curl "${base}/api?q=ppwc+fork+race+condition"
