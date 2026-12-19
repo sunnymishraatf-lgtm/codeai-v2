@@ -108,12 +108,10 @@ app.use("/api/generate", generateLimiter, apiKeyAuth, generateRoute);
 
 app.get("/", (req, res) => {
   const base = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
-  res.type("text/plain").send(`CodeAI v2 - saare feature
-Made by S.Mishra
-Contact owner to activate this.
-Activate karne ke liye password dalo:
-curl "${base}/api?q=unlock+PASSWORD+2"
-PASSWORD ki jagah apna password, 2 ki jagah kitne ghante.
+  res.type("text/plain").send(`Ye list terminal me dekhne ke liye:
+Linux/Mac: curl -s ${base}
+Windows PowerShell/CMD: curl.exe -s ${base}
+Windows par curl ki jagah curl.exe likho, warna ghich-pich aayegi.
 
 1. Code chahiye:
 curl "${base}/api?q=ppwc+fork+race+condition"
@@ -138,20 +136,25 @@ curl "${base}/api?q=last"
 
 7. Server jagaye rakho:
 curl "${base}/api?q=awake+2"
-2 ghante jaga rahega, phir khud off. Band karne ke liye q=stop
+2 ghante jaga rahega, phir khud off ho jayega.
 
-8. Terminal chat (space ke saath question likho):
+8. Usage (kitna use hua, kitna baki):
+curl "${base}/api?q=usage"
+
+CodeAI v2 - saare feature
+Made by S.Mishra
+Contact owner to activate this.
+Activate karne ke liye password dalo:
+curl "${base}/api?q=unlock+PASSWORD+2"
+PASSWORD ki jagah apna password, 2 ki jagah kitne ghante.
+
+9. Terminal chat (space ke saath question likho):
 Linux: curl -s ${base}/ask.sh | bash
 Mac: curl -s ${base}/ask.sh | bash
 Windows PowerShell: irm ${base}/ask.ps1 | iex
 Windows CMD: powershell -Command "irm ${base}/ask.ps1 | iex"
 VS Code terminal: upar wala hi command chalega, Windows me PowerShell wala, Linux/Mac me curl wala.
 Chat me follow id 200 likhne se ID badal jayegi. Band karne ke liye exit.
-
-9. Ye list terminal me dekhne ke liye:
-Linux/Mac: curl -s ${base}
-Windows PowerShell/CMD: curl.exe -s ${base}
-Windows par curl ki jagah curl.exe likho, warna ghich-pich aayegi.
 `);
 });
 
