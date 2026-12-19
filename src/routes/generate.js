@@ -266,10 +266,50 @@ async function runUpstream(prompt, filename, detectedLang) {
   }
 }
 
+// Explain mode + follow sessions (v2 only): &explain=1 returns a brief
+// explanation instead of code. &follow=<any id> keeps that id's
+// question/answer history for 1 hour so follow-up doubts/modifications
+// work. Normal code answers are unchanged.
+const followSessions = new Map();
+const FOLLOW_TTL_MS = 60 * 60 * 1000;
+const EXPLAIN_SYSTEM = "You explain briefly and clearly in easy words. Give: definition, easy explanation, one small example, main points. If asked for a difference, give point-wise difference. If asked for observation, give observations. For networking/Packet Tracer/CNC lab questions, give devices, IP addresses and direct CLI configuration commands step by step (no cable details unless asked). Keep it brief. Plain text only, no markdown symbols.";
+async function handleExplain(req, res, prompt, requestId) {
+  const followId = String(req.query.follow || req.body?.follow || "").trim();
+  let history = [];
+  if (followId) {
+    const now = Date.now();
+    for (const [k, v] of followSessions) if (now - v.at > FOLLOW_TTL_MS) followSessions.delete(k);
+    const sess = followSessions.get(followId);
+    if (sess) history = sess.messages;
+  }
+  const messages = [
+    { role: "system", content: EXPLAIN_SYSTEM },
+    ...history,
+    { role: "user", content: prompt },
+  ];
+  try {
+    const result = await callAI(messages, {});
+    const answer = (result.content || "").trim();
+    if (followId) {
+      const msgs = [...history, { role: "user", content: prompt }, { role: "assistant", content: answer }].slice(-20);
+      followSessions.set(followId, { messages: msgs, at: Date.now() });
+    }
+    res.setHeader("X-Request-Id", requestId);
+    res.setHeader("X-Mode", "explain");
+    if (followId) res.setHeader("X-Follow", followId);
+    return res.status(200).type("text/plain").send(answer);
+  } catch (err) {
+    logger.error("Explain failed", { requestId, error: err.message });
+    return res.status(502).json({ error: "Explain failed, try again", requestId });
+  }
+}
+
 async function generateCode(req, res) {
   const requestId = uuidv4();
 
   const prompt = req.codePrompt;
+  const wantsExplain = ["1","true","yes"].includes(String(req.query.explain || req.body?.explain || "").toLowerCase());
+  if (wantsExplain) return handleExplain(req, res, prompt, requestId);
   const userFilename = req.codeFilename || "";
   const explicitLang = req.codeLang;
 
