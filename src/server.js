@@ -75,6 +75,24 @@ done
   res.type("text/plain").send(script);
 });
 
+
+app.get("/ask.ps1", (req, res) => {
+  const base = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
+  const script = `$fid = Read-Host "Follow ID (khali = 1)"
+if (-not $fid) { $fid = "1" }
+Write-Host "Question likho, band karne ke liye exit"
+while ($true) {
+  $q = Read-Host ">"
+  if ($q -eq "exit") { break }
+  if (-not $q) { continue }
+  $url = "${base}/api?q=" + [uri]::EscapeDataString($q) + "&follow=" + $fid
+  (Invoke-WebRequest -UseBasicParsing $url).Content
+  Write-Host ""
+}
+`;
+  res.type("text/plain").send(script);
+});
+
 app.use(globalLimiter);
 
 app.use("/api", adminRoute);
