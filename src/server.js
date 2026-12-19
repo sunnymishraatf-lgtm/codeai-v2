@@ -61,8 +61,7 @@ const generateLimiter = rateLimit({
 app.get("/ask.sh", (req, res) => {
   const base = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
   const script = `#!/bin/bash
-read -p "Follow ID (khali = 1): " FID < /dev/tty
-FID=\${FID:-1}
+FID=1
 echo "Question likho, band karne ke liye exit"
 while true; do
   read -p "> " Q < /dev/tty
@@ -78,8 +77,7 @@ done
 
 app.get("/ask.ps1", (req, res) => {
   const base = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
-  const script = `$fid = Read-Host "Follow ID (khali = 1)"
-if (-not $fid) { $fid = "1" }
+  const script = `$fid = "1"
 Write-Host "Question likho, band karne ke liye exit"
 while ($true) {
   $q = Read-Host ">"
