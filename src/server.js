@@ -111,39 +111,39 @@ app.get("/", (req, res) => {
   res.type("text/plain").send(`CodeAI v2 - saare feature
 
 1. Code chahiye:
-${base}/api?q=ppwc+fork+race+condition
+curl "${base}/api?q=ppwc+fork+race+condition"
 Words ko + se jodo. dpos ya ppwc likhne se lab format aayega.
+Code na manga ho to seedha answer aayega. code/program/write likho tabhi code.
 
 2. File download:
-${base}/api?q=ppwc+fork+race+condition&download=1
-Terminal me: curl -OJ "${base}/api?q=ppwc+fork+race+condition&download=1"
+curl -OJ "${base}/api?q=ppwc+fork+race+condition&download=1"
 
 3. Explanation (definition, difference, observation, numerical, CNC CLI):
-${base}/api?q=race+condition&explain=1
+curl "${base}/api?q=race+condition&explain=1"
 
 4. Follow ID (pichla yaad rahega, dost ke saath share bhi hoga):
-${base}/api?q=race+condition&explain=1&follow=200
+curl "${base}/api?q=race+condition&explain=1&follow=200"
 Bina ID ke ID 1 rahegi. Apni ID khud set kar sakte ho.
 
 5. History (saari follow ID, question + solution):
-${base}/api?q=history
+curl "${base}/api?q=history"
 
-6. Server jagaye rakho:
-${base}/api?q=awake+2
+6. Last question (kisi ne bhi pucha ho):
+curl "${base}/api?q=last"
+
+7. Server jagaye rakho:
+curl "${base}/api?q=awake+2"
 2 ghante jaga rahega, phir khud off. Band karne ke liye q=stop
-
-7. Last question (kisi ne bhi pucha ho):
-${base}/api?q=last
 
 8. Terminal chat (space ke saath question likho):
 Linux: curl -s ${base}/ask.sh | bash
 Windows PowerShell: irm ${base}/ask.ps1 | iex
-Terminal me ye list dekhne ke liye:
-Linux: curl -s ${base}
-Windows PowerShell: curl.exe -s ${base}
 Chat me follow id 200 likhne se ID badal jayegi. Band karne ke liye exit.
 
-Note: code/program/write/dpos/ppwc likho to code aayega, warna seedha answer/explanation aayega.
+9. Ye list terminal me dekhne ke liye:
+Linux: curl -s ${base}
+Windows PowerShell: curl.exe -s ${base}
+Windows par curl ki jagah curl.exe likho, warna ghich-pich aayegi.
 `);
 });
 
