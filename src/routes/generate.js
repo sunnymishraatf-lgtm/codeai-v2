@@ -331,6 +331,16 @@ async function generateCode(req, res) {
   const prompt = req.codePrompt;
   const wantsExplain = ["1","true","yes"].includes(String(req.query.explain || req.body?.explain || "").toLowerCase());
   if (wantsExplain) return handleExplain(req, res, prompt, requestId);
+
+  if (/^history$/i.test(prompt.trim())) {
+    const sess = followSessions.get(followKeyFor(req));
+    if (!sess || Date.now() - sess.at > FOLLOW_TTL_MS) return res.status(200).type("text/plain").send("No history for follow=" + followKeyFor(req));
+    let out = "";
+    for (let i = 0; i < sess.messages.length; i += 2) {
+      out += "Q: " + (sess.messages[i]?.content || "") + "\n\nA:\n" + (sess.messages[i+1]?.content || "") + "\n\n---\n\n";
+    }
+    return res.status(200).type("text/plain").send(out.trim());
+  }
   if (/\b(same|repeat|phir|dobara|upar wala|previous|last)\b/i.test(prompt)) {
     const prev = lastFollowAnswer(req);
     if (prev) { res.setHeader("X-Follow", followKeyFor(req)); return res.status(200).type("text/plain").send(prev); }
