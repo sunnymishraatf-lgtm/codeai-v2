@@ -354,6 +354,23 @@ async function generateCode(req, res) {
       return res.status(200).type("text/plain").send("Locked. Contact owner to activate this.");
     }
   }
+
+  if (/^usage$/i.test(prompt.trim())) {
+    const upMin = Math.round(process.uptime() / 60);
+    const unlockLeft = global.__unlockedUntil && global.__unlockedUntil > Date.now()
+      ? Math.round((global.__unlockedUntil - Date.now()) / 60000) + " minute baki" : "locked";
+    let hist = 0;
+    for (const sess of followSessions.values()) hist += sess.messages.length / 2;
+    return res.status(200).type("text/plain").send(
+      "Usage\n" +
+      "Server uptime: " + upMin + " minute\n" +
+      "Unlock: " + unlockLeft + "\n" +
+      "Follow IDs: " + followSessions.size + "\n" +
+      "Total questions (history me): " + hist + "\n" +
+      "Limit: 500 question/minute per IP, 20 ek saath\n" +
+      "Note: Groq/Nvidia key ki exact bachi limit yahan se nahi dikhti, wo unki website par dikhti hai."
+    );
+  }
   if (/^last$/i.test(prompt.trim())) {
     let best = null;
     for (const [id, sess] of followSessions) {
