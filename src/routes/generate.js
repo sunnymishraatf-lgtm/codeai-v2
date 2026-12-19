@@ -278,7 +278,7 @@ async function handleExplain(req, res, prompt, requestId) {
   // Default id "1" is scoped per IP so different users without an id
   // (or explicitly using follow=1) do not mix into one shared history.
   // Any id the user sets themselves stays global, exactly as set.
-  const sessionKey = followId === "1" ? `1:${req.ip || "unknown"}` : followId;
+  const sessionKey = followId;
   let history = [];
   if (followId) {
     const now = Date.now();
@@ -308,12 +308,33 @@ async function handleExplain(req, res, prompt, requestId) {
   }
 }
 
+function followKeyFor(req) {
+  return String(req.query.follow || req.body?.follow || "1").trim() || "1";
+}
+function saveFollow(req, prompt, answer) {
+  const key = followKeyFor(req);
+  const now = Date.now();
+  for (const [k, v] of followSessions) if (now - v.at > FOLLOW_TTL_MS) followSessions.delete(k);
+  const prev = followSessions.get(key)?.messages || [];
+  const msgs = [...prev, { role: "user", content: prompt }, { role: "assistant", content: answer }].slice(-20);
+  followSessions.set(key, { messages: msgs, at: now, lastAnswer: answer });
+}
+function lastFollowAnswer(req) {
+  const sess = followSessions.get(followKeyFor(req));
+  if (!sess || Date.now() - sess.at > FOLLOW_TTL_MS) return "";
+  return sess.lastAnswer || "";
+}
+
 async function generateCode(req, res) {
   const requestId = uuidv4();
 
   const prompt = req.codePrompt;
   const wantsExplain = ["1","true","yes"].includes(String(req.query.explain || req.body?.explain || "").toLowerCase());
   if (wantsExplain) return handleExplain(req, res, prompt, requestId);
+  if (/\b(same|repeat|phir|dobara|upar wala|previous|last)\b/i.test(prompt)) {
+    const prev = lastFollowAnswer(req);
+    if (prev) { res.setHeader("X-Follow", followKeyFor(req)); return res.status(200).type("text/plain").send(prev); }
+  }
   const userFilename = req.codeFilename || "";
   const explicitLang = req.codeLang;
 
@@ -380,7 +401,7 @@ async function generateCode(req, res) {
     setDownloadHeader(hitFilename);
     res.setHeader("X-Request-Id", requestId);
 
-    return res.status(200).type("text/plain").send(bodyFor(cached));
+    saveFollow(req, prompt, cached); return res.status(200).type("text/plain").send(bodyFor(cached));
   }
 
   logger.info("Generating code", {
@@ -456,7 +477,7 @@ async function generateCode(req, res) {
     if (repaired) res.setHeader("X-Repaired", "1");
     if (stub) res.setHeader("X-Test-Stub", "1");
 
-    return res.status(200).type("text/plain").send(bodyFor(finalCode));
+    saveFollow(req, prompt, finalCode); return res.status(200).type("text/plain").send(bodyFor(finalCode));
   } catch (err) {
     logger.error("Generation failed", {
       requestId,
