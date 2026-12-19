@@ -274,7 +274,7 @@ const followSessions = new Map();
 const FOLLOW_TTL_MS = 60 * 60 * 1000;
 const EXPLAIN_SYSTEM = "You explain briefly and clearly in easy words. Give: definition, easy explanation, one small example, main points. If asked for a difference, give point-wise difference. If asked for observation, give observations. For networking/Packet Tracer/CNC lab questions, give devices, IP addresses and direct CLI configuration commands step by step (no cable details unless asked). Keep it brief. Plain text only, no markdown symbols.";
 async function handleExplain(req, res, prompt, requestId) {
-  const followId = String(req.query.follow || req.body?.follow || "").trim();
+  const followId = String(req.query.follow || req.body?.follow || "1").trim() || "1";
   let history = [];
   if (followId) {
     const now = Date.now();
