@@ -333,11 +333,15 @@ async function generateCode(req, res) {
   if (wantsExplain) return handleExplain(req, res, prompt, requestId);
 
   if (/^history$/i.test(prompt.trim())) {
-    const sess = followSessions.get(followKeyFor(req));
-    if (!sess || Date.now() - sess.at > FOLLOW_TTL_MS) return res.status(200).type("text/plain").send("No history for follow=" + followKeyFor(req));
+    const now = Date.now();
+    for (const [k, v] of followSessions) if (now - v.at > FOLLOW_TTL_MS) followSessions.delete(k);
+    if (!followSessions.size) return res.status(200).type("text/plain").send("No history yet");
     let out = "";
-    for (let i = 0; i < sess.messages.length; i += 2) {
-      out += "Q: " + (sess.messages[i]?.content || "") + "\n\nA:\n" + (sess.messages[i+1]?.content || "") + "\n\n---\n\n";
+    for (const [id, sess] of followSessions) {
+      out += "follow=" + id + "\n\n";
+      for (let i = 0; i < sess.messages.length; i += 2) {
+        out += "Q: " + (sess.messages[i]?.content || "") + "\n\nA:\n" + (sess.messages[i+1]?.content || "") + "\n\n---\n\n";
+      }
     }
     return res.status(200).type("text/plain").send(out.trim());
   }
