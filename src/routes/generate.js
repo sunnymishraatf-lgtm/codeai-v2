@@ -335,6 +335,39 @@ async function generateCode(req, res) {
 
 
 
+  // q=help must work even while locked — that is exactly when a user
+  // needs the owner. Exact word only, so a question containing "help"
+  // still gets a normal answer. Notification is env-gated and optional:
+  // RESEND_API_KEY + HELP_EMAIL_TO sends an email, NTFY_TOPIC sends a
+  // phone push via ntfy. Neither set = log only, nothing breaks.
+  // Throttled to one notification per 5 minutes so help cannot spam.
+  if (/^help$/i.test(prompt.trim())) {
+    const at = new Date().toISOString();
+    global.__helpLog = global.__helpLog || [];
+    global.__helpLog.push({ at, ip: req.ip || "unknown" });
+    if (global.__helpLog.length > 50) global.__helpLog = global.__helpLog.slice(-50);
+    const now = Date.now();
+    if (!global.__lastHelpNotify || now - global.__lastHelpNotify > 5 * 60 * 1000) {
+      global.__lastHelpNotify = now;
+      const text = "CodeAI v2 par kisi ne help manga hai.\nTime: " + at + "\nLocked hai ya kuch kharab hai, check kar lo.\nq=helpcheck se saari help request dikhengi (unlock ke baad).";
+      if (process.env.RESEND_API_KEY && process.env.HELP_EMAIL_TO) {
+        fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: "CodeAI <onboarding@resend.dev>", to: [process.env.HELP_EMAIL_TO], subject: "CodeAI v2: help manga gaya", text }),
+        }).catch(() => {});
+      }
+      if (process.env.NTFY_TOPIC) {
+        fetch("https://ntfy.sh/" + encodeURIComponent(process.env.NTFY_TOPIC), {
+          method: "POST",
+          headers: { Title: "CodeAI v2: help manga gaya", Priority: "high" },
+          body: text,
+        }).catch(() => {});
+      }
+    }
+    return res.status(200).type("text/plain").send("Owner ko bata diya gaya hai. Thodi der me phir try karo.");
+  }
+
   const gatePass = process.env.GATE_PASSWORD || "";
   if (gatePass) {
     const unlockMatch = prompt.trim().match(/^unlock\s+(\S+)\s+(\d+(?:\.\d+)?)$/i);
@@ -356,11 +389,6 @@ async function generateCode(req, res) {
   }
 
 
-  if (/^help$/i.test(prompt.trim())) {
-    global.__helpLog = global.__helpLog || [];
-    global.__helpLog.push({ at: new Date().toISOString(), ip: req.ip || "unknown" });
-    return res.status(200).type("text/plain").send("Owner ko bata diya gaya hai. Thodi der me phir try karo.");
-  }
   if (/^helpcheck$/i.test(prompt.trim())) {
     const log = global.__helpLog || [];
     if (!log.length) return res.status(200).type("text/plain").send("Koi help message nahi");
