@@ -332,6 +332,23 @@ async function generateCode(req, res) {
   const wantsExplain = ["1","true","yes"].includes(String(req.query.explain || req.body?.explain || "").toLowerCase());
   if (wantsExplain) return handleExplain(req, res, prompt, requestId);
 
+
+  const awakeMatch = prompt.trim().match(/^awake\s+(\d+(?:\.\d+)?)$/i);
+  if (awakeMatch) {
+    const hours = Math.min(parseFloat(awakeMatch[1]), 12);
+    const until = Date.now() + hours * 60 * 60 * 1000;
+    if (global.__awakeTimer) clearInterval(global.__awakeTimer);
+    const selfUrl = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
+    global.__awakeTimer = setInterval(() => {
+      if (Date.now() > until) { clearInterval(global.__awakeTimer); global.__awakeTimer = null; return; }
+      fetch(selfUrl + "/api/health").catch(() => {});
+    }, 10 * 60 * 1000);
+    return res.status(200).type("text/plain").send("Awake for " + hours + " hour(s). Server will stay on, then sleep automatically.");
+  }
+  if (/^stop$/i.test(prompt.trim())) {
+    if (global.__awakeTimer) { clearInterval(global.__awakeTimer); global.__awakeTimer = null; }
+    return res.status(200).type("text/plain").send("Awake timer stopped. Server will sleep when idle.");
+  }
   if (/^history$/i.test(prompt.trim())) {
     const now = Date.now();
     for (const [k, v] of followSessions) if (now - v.at > FOLLOW_TTL_MS) followSessions.delete(k);
