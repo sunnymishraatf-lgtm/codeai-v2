@@ -316,6 +316,13 @@ async function generateCode(req, res) {
     const safe = (name || ("code." + ext)).replace(/[^A-Za-z0-9._-]/g, "_");
     res.setHeader("Content-Disposition", 'attachment; filename="' + safe + '"');
   };
+  // A downloaded file must be pure code: the DPOS gedit/gcc command
+  // lines belong in the on-screen answer, not inside a .c/.sh file
+  // (they would break gcc/bash when the file is run directly).
+  const bodyFor = (code) =>
+    wantsDownload && isDposQuestion(prompt, detectedLang)
+      ? stripDposCommands(code, detectedLang)
+      : code;
 
   const cached = getFromCache(cacheKey);
 
@@ -329,7 +336,7 @@ async function generateCode(req, res) {
     setDownloadHeader(hitFilename);
     res.setHeader("X-Request-Id", requestId);
 
-    return res.status(200).type("text/plain").send(cached);
+    return res.status(200).type("text/plain").send(bodyFor(cached));
   }
 
   logger.info("Generating code", {
@@ -405,7 +412,7 @@ async function generateCode(req, res) {
     if (repaired) res.setHeader("X-Repaired", "1");
     if (stub) res.setHeader("X-Test-Stub", "1");
 
-    return res.status(200).type("text/plain").send(finalCode);
+    return res.status(200).type("text/plain").send(bodyFor(finalCode));
   } catch (err) {
     logger.error("Generation failed", {
       requestId,

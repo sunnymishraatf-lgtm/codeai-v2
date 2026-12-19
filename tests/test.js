@@ -1378,6 +1378,35 @@ console.log(`=============================\n`);
       assert.strictEqual(fake.calls(), 1);
     });
   });
+  await atest("route: DPOS download=1 file is pure code, no gedit/gcc lines inside", async () => {
+    flushRouteCache();
+    const prompt = "producer consumer problem using semaphore in A5Q1.c";
+    const program =
+      "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <semaphore.h>\nint main(void) { printf(\"ok\\n\"); return 0; }";
+    const fake = fakeProvider([program]);
+    genRouter.setCallAIForTests(fake);
+    await withRouteApp(async (base) => {
+      const url =
+        base + "?q=" + encodeURIComponent(prompt) + "&download=1";
+      const r1 = await fetch(url);
+      const body1 = await r1.text();
+      assert.strictEqual(r1.status, 200, body1.slice(0, 200));
+      assert.strictEqual(
+        r1.headers.get("content-disposition"),
+        'attachment; filename="A5Q1.c"'
+      );
+      assert.strictEqual(body1, program, "downloaded .c file is pure code");
+      assert(!body1.includes("gedit"), "no gedit line inside downloaded file");
+      assert(!body1.includes("gcc "), "no gcc line inside downloaded file");
+      const r2 = await fetch(url);
+      assert.strictEqual(r2.headers.get("x-cache"), "HIT");
+      assert.strictEqual(await r2.text(), program, "cache-hit download also pure code");
+      const r3 = await postJson(base, { prompt });
+      const body3 = await r3.text();
+      assert(body3.startsWith("gedit A5Q1.c\n"), "normal answer keeps DPOS format");
+      assert.strictEqual(fake.calls(), 1);
+    });
+  });
   await atest("route: DPOS shell answer is command + script + chmod command", async () => {
     flushRouteCache();
     const script = "#!/bin/bash\nname=\"${1:-madam}\"\necho \"$name\"";
