@@ -142,12 +142,15 @@ curl "${base}/api?q=awake+2"
 
 8. Terminal chat (space ke saath question likho):
 Linux: curl -s ${base}/ask.sh | bash
+Mac: curl -s ${base}/ask.sh | bash
 Windows PowerShell: irm ${base}/ask.ps1 | iex
+Windows CMD: powershell -Command "irm ${base}/ask.ps1 | iex"
+VS Code terminal: upar wala hi command chalega, Windows me PowerShell wala, Linux/Mac me curl wala.
 Chat me follow id 200 likhne se ID badal jayegi. Band karne ke liye exit.
 
 9. Ye list terminal me dekhne ke liye:
-Linux: curl -s ${base}
-Windows PowerShell: curl.exe -s ${base}
+Linux/Mac: curl -s ${base}
+Windows PowerShell/CMD: curl.exe -s ${base}
 Windows par curl ki jagah curl.exe likho, warna ghich-pich aayegi.
 `);
 });
