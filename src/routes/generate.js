@@ -334,6 +334,26 @@ async function generateCode(req, res) {
 
 
 
+
+  const gatePass = process.env.GATE_PASSWORD || "";
+  if (gatePass) {
+    const unlockMatch = prompt.trim().match(/^unlock\s+(\S+)\s+(\d+(?:\.\d+)?)$/i);
+    if (unlockMatch) {
+      if (unlockMatch[1] !== gatePass) return res.status(200).type("text/plain").send("Wrong password");
+      const hours = Math.min(parseFloat(unlockMatch[2]), 12);
+      global.__unlockedUntil = Date.now() + hours * 60 * 60 * 1000;
+      const selfUrl = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
+      if (global.__awakeTimer) clearInterval(global.__awakeTimer);
+      global.__awakeTimer = setInterval(() => {
+        if (Date.now() > global.__unlockedUntil) { clearInterval(global.__awakeTimer); global.__awakeTimer = null; return; }
+        fetch(selfUrl + "/api/health").catch(() => {});
+      }, 10 * 60 * 1000);
+      return res.status(200).type("text/plain").send("Unlocked for " + hours + " hour(s). All features open, server awake.");
+    }
+    if (!global.__unlockedUntil || Date.now() > global.__unlockedUntil) {
+      return res.status(200).type("text/plain").send("Locked. Unlock karo: q=unlock+PASSWORD+hours  (example q=unlock+meraPass+2)");
+    }
+  }
   if (/^last$/i.test(prompt.trim())) {
     let best = null;
     for (const [id, sess] of followSessions) {
