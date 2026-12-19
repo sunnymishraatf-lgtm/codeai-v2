@@ -57,6 +57,24 @@ const generateLimiter = rateLimit({
     req.headers["x-api-key"] || req.ip || "unknown",
 });
 
+
+app.get("/ask.sh", (req, res) => {
+  const base = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
+  const script = `#!/bin/bash
+read -p "Follow ID (khali = 1): " FID < /dev/tty
+FID=\${FID:-1}
+echo "Question likho, band karne ke liye exit"
+while true; do
+  read -p "> " Q < /dev/tty
+  [ "$Q" = "exit" ] && break
+  [ -z "$Q" ] && continue
+  curl -s -G "${base}/api" --data-urlencode "q=$Q" --data-urlencode "follow=$FID"
+  echo
+done
+`;
+  res.type("text/plain").send(script);
+});
+
 app.use(globalLimiter);
 
 app.use("/api", adminRoute);
