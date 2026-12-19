@@ -275,11 +275,15 @@ const FOLLOW_TTL_MS = 60 * 60 * 1000;
 const EXPLAIN_SYSTEM = "You explain briefly and clearly in easy words. Give: definition, easy explanation, one small example, main points. If asked for a difference, give point-wise difference. If asked for observation, give observations. For networking/Packet Tracer/CNC lab questions, give devices, IP addresses and direct CLI configuration commands step by step (no cable details unless asked). Keep it brief. Plain text only, no markdown symbols.";
 async function handleExplain(req, res, prompt, requestId) {
   const followId = String(req.query.follow || req.body?.follow || "1").trim() || "1";
+  // Default id "1" is scoped per IP so different users without an id
+  // (or explicitly using follow=1) do not mix into one shared history.
+  // Any id the user sets themselves stays global, exactly as set.
+  const sessionKey = followId === "1" ? `1:${req.ip || "unknown"}` : followId;
   let history = [];
   if (followId) {
     const now = Date.now();
     for (const [k, v] of followSessions) if (now - v.at > FOLLOW_TTL_MS) followSessions.delete(k);
-    const sess = followSessions.get(followId);
+    const sess = followSessions.get(sessionKey);
     if (sess) history = sess.messages;
   }
   const messages = [
@@ -292,7 +296,7 @@ async function handleExplain(req, res, prompt, requestId) {
     const answer = (result.content || "").trim();
     if (followId) {
       const msgs = [...history, { role: "user", content: prompt }, { role: "assistant", content: answer }].slice(-20);
-      followSessions.set(followId, { messages: msgs, at: Date.now() });
+      followSessions.set(sessionKey, { messages: msgs, at: Date.now() });
     }
     res.setHeader("X-Request-Id", requestId);
     res.setHeader("X-Mode", "explain");
