@@ -110,6 +110,7 @@ app.get("/", (req, res) => {
   const base = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
   res.type("text/plain").send(`CodeAI v2 - saare feature
 Made by S.Mishra
+Contact owner to activate this.
 
 1. Code chahiye:
 curl "${base}/api?q=ppwc+fork+race+condition"

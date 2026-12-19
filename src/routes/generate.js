@@ -351,7 +351,7 @@ async function generateCode(req, res) {
       return res.status(200).type("text/plain").send("Unlocked for " + hours + " hour(s). All features open, server awake.");
     }
     if (!global.__unlockedUntil || Date.now() > global.__unlockedUntil) {
-      return res.status(200).type("text/plain").send("Locked. Unlock karo: q=unlock+PASSWORD+hours  (example q=unlock+meraPass+2)");
+      return res.status(200).type("text/plain").send("Locked. Contact owner to activate this.");
     }
   }
   if (/^last$/i.test(prompt.trim())) {
