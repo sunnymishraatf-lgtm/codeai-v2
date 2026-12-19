@@ -107,24 +107,36 @@ app.use("/generate", generateLimiter, apiKeyAuth, generateRoute);
 app.use("/api/generate", generateLimiter, apiKeyAuth, generateRoute);
 
 app.get("/", (req, res) => {
-  res.json({
-    name: "CodeAI API",
-    version: "1.0.0",
-    endpoints: {
-      "POST /generate": "Generate code from a prompt",
-      "GET /generate?q=...": "Generate code via GET request",
-      "GET /api?q=...&lang=...": "Generate code via GET (terminal-friendly, plain-text response)",
-      "GET /api/health": "Health check",
-      "GET /api/stats": "Server statistics (requires API key)",
-      "POST /api/cache/flush": "Flush cache (requires API key)",
-    },
-    usage: {
-      curl_post: 'curl -X POST http://localhost:3000/generate -H "Content-Type: application/json" -d \'{"prompt":"fibonacci in java"}\'',
-      curl_get: 'curl "http://localhost:3000/generate?q=binary+search+in+python"',
-      curl_api: 'curl "http://localhost:3000/api?q=write+binary+search&lang=java"',
-      save_to_file: 'curl -X POST http://localhost:3000/generate -H "Content-Type: application/json" -d \'{"prompt":"dijkstra in python","filename":"dijkstra.py"}\' -o dijkstra.py',
-    },
-  });
+  const base = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
+  res.type("text/plain").send(`CodeAI v2 - saare feature
+
+1. Code chahiye:
+${base}/api?q=ppwc+fork+race+condition
+Words ko + se jodo. dpos ya ppwc likhne se lab format aayega.
+
+2. File download:
+${base}/api?q=ppwc+fork+race+condition&download=1
+Terminal me: curl -OJ "${base}/api?q=ppwc+fork+race+condition&download=1"
+
+3. Explanation (definition, difference, observation, numerical, CNC CLI):
+${base}/api?q=race+condition&explain=1
+
+4. Follow ID (pichla yaad rahega, dost ke saath share bhi hoga):
+${base}/api?q=race+condition&explain=1&follow=200
+Bina ID ke ID 1 rahegi. Apni ID khud set kar sakte ho.
+
+5. History (saari follow ID, question + solution):
+${base}/api?q=history
+
+6. Server jagaye rakho:
+${base}/api?q=awake+2
+2 ghante jaga rahega, phir khud off. Band karne ke liye q=stop
+
+7. Terminal chat (space ke saath question likho):
+Linux: curl -s ${base}/ask.sh | bash
+Windows PowerShell: irm ${base}/ask.ps1 | iex
+Chat me follow id 200 likhne se ID badal jayegi. Band karne ke liye exit.
+`);
 });
 
 app.use(notFoundHandler);
