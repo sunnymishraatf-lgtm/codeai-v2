@@ -67,6 +67,9 @@ while true; do
   read -p "> " Q < /dev/tty
   [ "$Q" = "exit" ] && break
   [ -z "$Q" ] && continue
+  case "$Q" in
+    "follow id "*) FID=$(echo "$Q" | awk '{print $3}'); echo "Follow ID set to $FID"; continue ;;
+  esac
   curl -s -G "${base}/api" --data-urlencode "q=$Q" --data-urlencode "follow=$FID"
   echo
 done
@@ -83,6 +86,7 @@ while ($true) {
   $q = Read-Host ">"
   if ($q -eq "exit") { break }
   if (-not $q) { continue }
+  if ($q -match "^follow id (.+)$") { $fid = $matches[1].Trim(); Write-Host "Follow ID set to $fid"; continue }
   $url = "${base}/api?q=" + [uri]::EscapeDataString($q) + "&follow=" + $fid
   (Invoke-WebRequest -UseBasicParsing $url).Content
   Write-Host ""
