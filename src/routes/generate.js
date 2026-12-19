@@ -308,6 +308,15 @@ async function generateCode(req, res) {
     return "";
   };
 
+
+  const wantsDownload = ["1","true","yes"].includes(String(req.query.download || "").toLowerCase());
+  const setDownloadHeader = (name) => {
+    if (!wantsDownload) return;
+    const ext = {c:"c",cpp:"cpp",java:"java",python:"py",bash:"sh",javascript:"js"}[detectedLang] || "txt";
+    const safe = (name || ("code." + ext)).replace(/[^A-Za-z0-9._-]/g, "_");
+    res.setHeader("Content-Disposition", 'attachment; filename="' + safe + '"');
+  };
+
   const cached = getFromCache(cacheKey);
 
   if (cached) {
@@ -317,6 +326,7 @@ async function generateCode(req, res) {
     res.setHeader("X-Language", detectedLang);
     const hitFilename = responseFilenameFor(cached);
     if (hitFilename) res.setHeader("X-Filename", hitFilename);
+    setDownloadHeader(hitFilename);
     res.setHeader("X-Request-Id", requestId);
 
     return res.status(200).type("text/plain").send(cached);
@@ -386,6 +396,7 @@ async function generateCode(req, res) {
     res.setHeader("X-Language", detectedLang);
     const responseFilename = responseFilenameFor(finalCode);
     if (responseFilename) res.setHeader("X-Filename", responseFilename);
+    setDownloadHeader(responseFilename);
     res.setHeader("X-Model", model);
     res.setHeader("X-Provider", provider);
     res.setHeader("X-Request-Id", requestId);
