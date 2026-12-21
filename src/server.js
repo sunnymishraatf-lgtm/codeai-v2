@@ -152,7 +152,7 @@ PASSWORD ki jagah apna password, 2 ki jagah kitne ghante.
 Linux: curl -s ${base}/ask.sh | bash
 Mac: curl -s ${base}/ask.sh | bash
 Windows PowerShell: irm ${base}/ask.ps1 | iex
-Windows CMD: powershell -Command "irm ${base}/ask.ps1 | iex"
+Windows CMD: powershell -ExecutionPolicy Bypass -Command "irm ${base}/ask.ps1 | iex"
 VS Code terminal: upar wala hi command chalega, Windows me PowerShell wala, Linux/Mac me curl wala.
 Chat me follow id 200 likhne se ID badal jayegi. Band karne ke liye exit.
 `);
