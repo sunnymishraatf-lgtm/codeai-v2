@@ -106,7 +106,7 @@ app.get("/ask.bat", (req, res) => {
     'if "%Q%"=="" goto loop',
     'if /i "%Q%"=="exit" goto :eof',
     "set ISFID=",
-    'for /f "tokens=1,2,3" %%a in ("%Q%") do if /i "%%a %%b"=="follow id" (set FID=%%c & set ISFID=1)',
+    'for /f "tokens=1,2,3" %%a in ("%Q%") do if /i "%%a %%b"=="follow id" (set "FID=%%c" & set ISFID=1)',
     "if defined ISFID (",
     "  echo Follow ID set to %FID%",
     '  curl -s -G "' + base + '/api" --data-urlencode "q=history" --data-urlencode "follow=%FID%"',

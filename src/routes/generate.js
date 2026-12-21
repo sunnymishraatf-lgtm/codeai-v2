@@ -446,7 +446,7 @@ async function generateCode(req, res) {
     const now = Date.now();
     for (const [k, v] of followSessions) if (now - v.at > FOLLOW_TTL_MS) followSessions.delete(k);
     if (!followSessions.size) return res.status(200).type("text/plain").send("No history yet");
-    const onlyId = histMatch[1] || (req.query.follow ? String(req.query.follow) : null);
+    const onlyId = (histMatch[1] || (req.query.follow ? String(req.query.follow) : "")).trim() || null;
     let out = "";
     for (const [id, sess] of followSessions) {
       if (onlyId && id !== onlyId) continue;
