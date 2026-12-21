@@ -86,9 +86,8 @@ while ($true) {
   $q = Read-Host ">"
   if ($q -eq "exit") { break }
   if (-not $q) { continue }
-  if ($q -match "^follow id (.+)$") { $fid = $matches[1].Trim(); Write-Host "Follow ID set to $fid"; $hurl = "${base}/api?q=history&follow=" + $fid; (Invoke-WebRequest -UseBasicParsing $hurl).Content; Write-Host ""; continue }
-  $url = "${base}/api?q=" + [uri]::EscapeDataString($q) + "&follow=" + $fid
-  (Invoke-WebRequest -UseBasicParsing $url).Content
+  if ($q -match "^follow id (.+)$") { $fid = $matches[1].Trim(); Write-Host "Follow ID set to $fid"; curl.exe -s -G "${base}/api" --data-urlencode "q=history" --data-urlencode "follow=$fid"; Write-Host ""; continue }
+  curl.exe -s -G "${base}/api" --data-urlencode "q=$q" --data-urlencode "follow=$fid"
   Write-Host ""
 }
 `;
