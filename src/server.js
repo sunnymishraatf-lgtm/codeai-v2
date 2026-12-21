@@ -95,6 +95,33 @@ while ($true) {
   res.type("text/plain").send(script);
 });
 
+app.get("/ask.bat", (req, res) => {
+  const base = process.env.RENDER_EXTERNAL_URL || "https://codeai-v2.onrender.com";
+  const lines = [
+    "@echo off",
+    "set FID=1",
+    "echo Question likho, band karne ke liye exit",
+    ":loop",
+    'set "Q="',
+    'set /p Q="> "',
+    'if "%Q%"=="" goto loop',
+    'if /i "%Q%"=="exit" goto :eof',
+    "set ISFID=",
+    'for /f "tokens=1,2,3" %%a in ("%Q%") do if /i "%%a %%b"=="follow id" (set FID=%%c & set ISFID=1)',
+    "if defined ISFID (",
+    "  echo Follow ID set to %FID%",
+    '  curl -s -G "' + "${base}" + '/api" --data-urlencode "q=history" --data-urlencode "follow=%FID%"',
+    "  echo.",
+    "  goto loop",
+    ")",
+    'curl -s -G "' + "${base}" + '/api" --data-urlencode "q=%Q%" --data-urlencode "follow=%FID%"',
+    "echo.",
+    "goto loop",
+    "",
+  ];
+  res.type("text/plain").send(lines.join("\r\n"));
+});
+
 app.use(globalLimiter);
 
 app.use("/api", adminRoute);
@@ -152,7 +179,7 @@ PASSWORD ki jagah apna password, 2 ki jagah kitne ghante.
 Linux: curl -s ${base}/ask.sh | bash
 Mac: curl -s ${base}/ask.sh | bash
 Windows PowerShell: irm ${base}/ask.ps1 | iex
-Windows CMD: powershell -ExecutionPolicy Bypass -Command "irm ${base}/ask.ps1 | iex"
+Windows CMD: curl -s ${base}/ask.bat -o ask.bat && ask.bat
 VS Code terminal: upar wala hi command chalega, Windows me PowerShell wala, Linux/Mac me curl wala.
 Chat me follow id 200 likhne se ID badal jayegi. Band karne ke liye exit.
 `);
