@@ -441,17 +441,21 @@ async function generateCode(req, res) {
     if (global.__awakeTimer) { clearInterval(global.__awakeTimer); global.__awakeTimer = null; }
     return res.status(200).type("text/plain").send("Locked. Contact owner to activate this.");
   }
-  if (/^history$/i.test(prompt.trim())) {
+  const histMatch = prompt.trim().match(/^history(?:\s+(\S+))?$/i);
+  if (histMatch) {
     const now = Date.now();
     for (const [k, v] of followSessions) if (now - v.at > FOLLOW_TTL_MS) followSessions.delete(k);
     if (!followSessions.size) return res.status(200).type("text/plain").send("No history yet");
+    const onlyId = histMatch[1] || (req.query.follow ? String(req.query.follow) : null);
     let out = "";
     for (const [id, sess] of followSessions) {
+      if (onlyId && id !== onlyId) continue;
       out += "follow=" + id + "\n\n";
       for (let i = 0; i < sess.messages.length; i += 2) {
         out += "Q: " + (sess.messages[i]?.content || "") + "\n\nA:\n" + (sess.messages[i+1]?.content || "") + "\n\n---\n\n";
       }
     }
+    if (!out) return res.status(200).type("text/plain").send("Is follow id ki koi purani chat nahi hai");
     return res.status(200).type("text/plain").send(out.trim());
   }
   if (/\b(same|repeat|phir|dobara|upar wala|previous|last)\b/i.test(prompt)) {
